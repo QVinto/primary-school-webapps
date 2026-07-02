@@ -55,8 +55,14 @@ function selectBaseNumber(num) {
 
 function generateOuterNumbers() {
   let shuffled = shuffle(rangeNumbers);
-  while (isAscending(shuffled)) {
+  // Only try to avoid a purely ascending layout when it is actually possible.
+  // A 0- or 1-element range (Od === Do) is always "ascending", so without the
+  // length guard this loop would spin forever and freeze the browser tab.
+  // The attempt cap is an extra safety net.
+  let attempts = 0;
+  while (rangeNumbers.length > 1 && isAscending(shuffled) && attempts < 50) {
     shuffled = shuffle(rangeNumbers);
+    attempts++;
   }
   outerCircle.classList.remove('show-results');
   outerCircle.classList.add('is-visible');
@@ -147,6 +153,11 @@ function applyRangeFromInputs() {
     rangeMin = parsedMin;
     rangeMax = parsedMax;
   }
+
+  // Clamp to the supported 0–12 range so typing e.g. 9999 into "Do" can't try to
+  // render thousands of nodes into a single circle (matches the input min/max).
+  rangeMin = Math.max(0, Math.min(12, rangeMin));
+  rangeMax = Math.max(0, Math.min(12, rangeMax));
 
   rangeMinInput.value = rangeMin;
   rangeMaxInput.value = rangeMax;
