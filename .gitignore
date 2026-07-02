@@ -3,3 +3,9 @@ node_modules/
 *.log
 dist/
 .vercel
+
+# Playwright test artefakty
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

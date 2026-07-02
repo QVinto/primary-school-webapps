@@ -22,19 +22,44 @@ Jednoduchá webová aplikácia na precvičenie malej násobilky. Aplikácia bež
 
 ```
 primary-school-webapps-main/
-├── index.html      # HTML šablóna a layout
-├── style.css       # Vizuál a rozmiestnenie prvkov
-├── script.js       # Herná logika a interakcie
-├── package.json    # Meta-informácie (bez závislostí)
-└── docs/           # Dokumentácia projektu
+├── index.html            # HTML šablóna a layout
+├── style.css             # Vizuál a rozmiestnenie prvkov
+├── script.js             # Herná logika a interakcie
+├── package.json          # Meta-informácie + test tooling (devDependencies)
+├── playwright.config.js  # Konfigurácia e2e testov (Playwright)
+├── scripts/
+│   └── static-server.js  # Jednoduchý statický server bez závislostí (pre e2e testy)
+├── tests/
+│   └── smoke.spec.js     # E2E smoke + regresné testy (Playwright)
+├── .github/workflows/    # CI (testy) a deploy na GitHub Pages
+└── docs/                 # Dokumentácia projektu
 ```
 
 ## Vývoj
 
-- Žiadne build kroky; stačí otvoriť HTML súbor alebo spustiť ľahký server: `python3 -m http.server`.
-- Testy nie sú definované (`npm test` vypíše iba „No tests“).
+- Žiadne build kroky; stačí otvoriť HTML súbor alebo spustiť ľahký server: `python3 -m http.server` (alebo `npm run serve`).
 - Upravte `style.css` pre vzhľad a `script.js` pre logiku.
 - Animácie využívajú knižnicu [Anime.js](https://animejs.com) načítanú z CDN (pozri `<script>` v `index.html`).
+
+## Testovanie a CI
+
+```bash
+npm install
+npx playwright install --with-deps chromium
+npm test          # spustí npm run test:e2e
+```
+
+- `tests/smoke.spec.js` (Playwright): stránka sa načíta bez console errorov;
+  regresný test na opravený bug s nekonečným cyklom (Od = Do = 5, klik na
+  číslo v kruhu nesmie appku zaseknúť, výsledky sa vykreslia); orezanie
+  (clamp) príliš vysokej hodnoty v poli **Do** na 12.
+- `.github/workflows/ci.yml` spúšťa tieto e2e testy na každý push/PR
+  (`npm ci` → inštalácia Chromium → `npm run test:e2e`).
+
+## Nasadenie
+
+`.github/workflows/pages.yml` nasadzuje obsah repozitára (statický root)
+na GitHub Pages pri každom push do `main`.
 
 ## Licencia
 

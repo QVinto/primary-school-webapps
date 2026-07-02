@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "description": "Simple web app for practicing multiplication table",
   "scripts": {
-    "test": "echo 'No tests' && exit 0"
+    "serve": "node scripts/static-server.js",
+    "test:e2e": "playwright test",
+    "test": "npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
   }
 }
